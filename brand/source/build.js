@@ -31,47 +31,95 @@ const freePort = () => new Promise((resolve) => {
   });
 });
 
+// What the cleanup ends or deletes: the temporary folder, the programs still running and the browser, as its launch's promise.
+let work;
 const running = [];
+let launch;
+
+const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
+let cleaning;
+// Every caller shares one cleanup, so a second Ctrl-C waits for the first instead of cutting it short.
+const cleanUp = () => cleaning ??= (async () => {
+  console.log('Stopping the services and deleting the temporary folder');
+  // PostgreSQL stops at once on SIGINT. On SIGTERM it waits for its clients to leave.
+  for (const { child } of running) child.kill('SIGINT');
+  // A program that still runs could write into the folder again, so all of them end before it is deleted.
+  await Promise.allSettled([launch?.then((browser) => browser.close()), ...running.map((program) => program.end)]);
+  fs.rmSync(work, { recursive: true, force: true });
+  for (const signal of SIGNALS) process.off(signal, interrupted);
+})();
+async function interrupted(signal) {
+  await cleanUp();
+  process.kill(process.pid, signal);
+}
+// Called after each wait for a program, so nothing new starts once the cleanup has begun.
+function stopIfInterrupted() {
+  if (cleaning) throw new Error('Interrupted');
+}
+
+function track(name, child, log) {
+  const program = { name, child, log };
+  program.end = new Promise((resolve) => {
+    const end = (how) => { program.ended = how; resolve(); };
+    child.on('exit', (code, signal) => end(signal || `exit code ${code}`));
+    // A program that cannot start gives an error and no exit. Unhandled, it would end this script before its cleanup.
+    child.on('error', (error) => end(error.message));
+  });
+  running.push(program);
+  return program;
+}
+
+// Unlike execFileSync, this lets a signal sent to this script alone be handled while the program still runs.
+async function run(command, args, options) {
+  const program = track(command, spawn(command, args, options));
+  await program.end;
+  running.splice(running.indexOf(program), 1);
+  stopIfInterrupted();
+  if (program.child.exitCode !== 0) throw new Error(`Command failed (${program.ended}): ${command} ${args.join(' ')}`);
+}
+
 function start(name, command, args, options) {
   const log = path.join(out, `${name}.log`);
   const fd = fs.openSync(log, 'w');
-  const child = spawn(command, args, { ...options, stdio: ['ignore', fd, fd] });
+  track(name, spawn(command, args, { ...options, stdio: ['ignore', fd, fd] }), log);
   fs.closeSync(fd);
-  running.push({ name, child, log });
 }
 
-async function listening(port) {
+async function waitUntil(isReady, what) {
   for (let tries = 0; tries < 240; tries++) {
-    const dead = running.find((s) => s.child.exitCode !== null);
-    if (dead) throw new Error(`${dead.name} stopped. See ${dead.log}`);
-    const open = await new Promise((resolve) => {
-      const socket = net.connect(port, HOST, () => { socket.destroy(); resolve(true); });
-      socket.on('error', () => resolve(false));
-    });
-    if (open) return;
+    const ready = await isReady();
+    stopIfInterrupted();
+    const dead = running.find((program) => program.ended);
+    if (dead) throw new Error(`${dead.name} stopped (${dead.ended}). See ${dead.log}`);
+    if (ready) return;
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
-  throw new Error(`Nothing listens on port ${port}. See the logs in ${out}`);
+  throw new Error(`${what} did not start. See the logs in ${out}`);
 }
 
-function jar(dir) {
-  execFileSync('mvn', ['-B', '-q', '-ntp', 'clean', 'package', '-DskipTests'], { cwd: dir, env, stdio: 'inherit' });
+const listening = (port) => waitUntil(() => new Promise((resolve) => {
+  const socket = net.connect(port, HOST, () => { socket.destroy(); resolve(true); });
+  socket.on('error', () => resolve(false));
+}), `The service on port ${port}`);
+
+async function jar(dir) {
+  await run('mvn', ['-B', '-q', '-ntp', 'clean', 'package', '-DskipTests'], { cwd: dir, env, stdio: 'inherit' });
   const name = fs.readdirSync(path.join(dir, 'target')).find((f) => f.endsWith('.jar'));
   return path.join(dir, 'target', name);
 }
 
 // The website is installed, built and served with the Node and pnpm its own checks use.
-const inFlox = (command, options) => execFileSync('flox', ['activate', '-d', root, '--', ...command], options);
+const inFlox = (...command) => ['flox', ['activate', '-d', root, '--', ...command]];
 
 // Built from a copy of the tracked files, so no .env file of the developer's is read and none of their build output is replaced.
-function buildSite(dir, siteEnv) {
+async function buildSite(dir, siteEnv) {
   for (const file of execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0')) {
     if (!file || file.startsWith('brand/')) continue;
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
     fs.copyFileSync(path.join(root, file), path.join(dir, file));
   }
-  inFlox(['pnpm', 'install', '--frozen-lockfile', '--silent'], { cwd: dir, env, stdio: 'inherit' });
-  inFlox(['pnpm', 'build'], { cwd: dir, env: siteEnv, stdio: 'inherit' });
+  await run(...inFlox('pnpm', 'install', '--frozen-lockfile', '--silent'), { cwd: dir, env, stdio: 'inherit' });
+  await run(...inFlox('pnpm', 'build'), { cwd: dir, env: siteEnv, stdio: 'inherit' });
 }
 
 // CHROME names the browser; otherwise the headless shell Playwright installed is used.
@@ -282,9 +330,10 @@ async function draw(browser, { still, views }, address) {
 (async () => {
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'banner-'));
-  const data = path.join(work, 'data');
   const [dbPort, apiPort, emailPort, mailPort, sitePort] = [await freePort(), await freePort(), await freePort(), await freePort(), await freePort()];
+  for (const signal of SIGNALS) process.on(signal, interrupted);
+  work = fs.mkdtempSync(path.join(os.tmpdir(), 'banner-'));
+  const data = path.join(work, 'data');
   const pg = { ...env, PGHOST: HOST, PGPORT: String(dbPort), PGUSER: 'banner', PGDATABASE: 'banner' };
   const site = `http://${HOST}:${sitePort}`;
   // Made up for this run only.
@@ -294,60 +343,62 @@ async function draw(browser, { still, views }, address) {
     API_SERVICE: `http://${HOST}:${apiPort}`, MAIL_SERVICE: `http://${HOST}:${mailPort}`, ZEROBOUNCE_API_KEY: 'none',
     NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:1', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'none',
   };
-  let databaseStarted = false;
   try {
-    const apiJar = jar(api);
-    const mailJar = jar(mail);
-    buildSite(path.join(work, 'site'), siteEnv);
+    const apiJar = await jar(api);
+    const mailJar = await jar(mail);
+    await buildSite(path.join(work, 'site'), siteEnv);
 
-    execFileSync('initdb', ['-D', data, '-U', 'banner', '--auth=trust', '--locale=C', '-E', 'UTF8'], { env, stdio: 'ignore' });
-    execFileSync('pg_ctl', ['-D', data, '-w', '-l', path.join(out, 'postgres.log'), '-o',
-      `-p ${dbPort} -c listen_addresses=${HOST} -c unix_socket_directories=''`, 'start'], { env, stdio: 'ignore' });
-    databaseStarted = true;
+    await run('initdb', ['-D', data, '-U', 'banner', '--auth=trust', '--locale=C', '-E', 'UTF8'], { env, stdio: 'ignore' });
+    // Started without pg_ctl, which would put it in its own session, out of Ctrl-C's reach.
+    start('postgres', 'postgres', ['-D', data, '-p', String(dbPort), '-c', `listen_addresses=${HOST}`, '-c', 'unix_socket_directories='], { env });
+    // Read from this database's own folder, as pg_ctl does, because another server could answer on the port.
+    const status = path.join(data, 'postmaster.pid');
+    await waitUntil(() => fs.existsSync(status) && /^ready *$/m.test(fs.readFileSync(status, 'utf8')), 'PostgreSQL');
     execFileSync('createdb', [], { env: pg });
     for (const file of [path.join(database, 'init.sql'), path.join(__dirname, 'sample-problem.sql')]) {
       execFileSync('psql', ['-q', '-v', 'ON_ERROR_STOP=1', '-f', file], { env: pg, stdio: ['ignore', 'ignore', 'inherit'] });
     }
 
     const db = { DB_HOST: HOST, DB_PORT: String(dbPort), DB_NAME: 'banner', DB_USERNAME: 'banner', DB_PASSWORD: 'banner' };
-    start('api-service', 'java', ['-jar', apiJar, `--server.address=${HOST}`],
+    // Tomcat does not delete its own temporary folder when it stops, so it goes in the one deleted here.
+    const java = [`-Djava.io.tmpdir=${work}`, '-jar'];
+    start('api-service', 'java', [...java, apiJar, `--server.address=${HOST}`],
       { env: { ...serviceEnv, ...db, PORT: String(apiPort), MAIL_SERVICE_URL: `http://${HOST}:${mailPort}` } });
     // The email-service's server.js takes no address and would listen on every one.
     start('email-service', process.execPath, ['-e',
       `require('@babel/register')({presets:['@babel/preset-env','@babel/preset-react']});require('./src/app').listen(${emailPort},'${HOST}')`],
     { cwd: email, env: serviceEnv });
     // The key only has to exist for the service to start. Nothing here sends mail.
-    start('mail-service', 'java', ['-jar', mailJar, `--server.address=${HOST}`], {
+    start('mail-service', 'java', [...java, mailJar, `--server.address=${HOST}`], {
       env: {
         ...serviceEnv, ...db, PORT: String(mailPort), RESEND_API_KEY: 'none',
         API_SERVICE_URL: `http://${HOST}:${apiPort}`, EMAIL_SERVICE_URL: `http://${HOST}:${emailPort}`,
       },
     });
-    const node = inFlox(['node', '-p', 'process.execPath'], { env, encoding: 'utf8' }).trim();
+    const node = execFileSync(...inFlox('node', '-p', 'process.execPath'), { env, encoding: 'utf8' }).trim();
     start('website', node, ['node_modules/next/dist/bin/next', 'start', '-H', HOST, '-p', String(sitePort)], {
       cwd: path.join(work, 'site'),
       env: { ...siteEnv, NODE_OPTIONS: `--require ${JSON.stringify(path.join(__dirname, 'zerobounce-stand-in.js'))}` },
     });
     await Promise.all([apiPort, emailPort, mailPort, sitePort].map(listening));
 
-    const pids = [...running.map((s) => s.child.pid), fs.readFileSync(path.join(data, 'postmaster.pid'), 'utf8').split('\n')[0]].join(',');
+    const pids = running.map((program) => program.child.pid).join(',');
     const listeners = execFileSync('lsof', ['-nP', '-a', '-p', pids, '-iTCP', '-sTCP:LISTEN'], { encoding: 'utf8' }).trim();
     console.log(listeners);
     if (listeners.split('\n').slice(1).some((line) => !line.includes(`TCP ${HOST}:`))) throw new Error('A service listens beyond 127.0.0.1');
 
     const subscribers = () => Number(execFileSync('psql', ['-tA', '-c', 'SELECT count(*) FROM users'], { env: pg, encoding: 'utf8' }));
-    const browser = await puppeteer.launch({ executablePath: chrome(), headless: 'shell', args: ['--hide-scrollbars', '--allow-file-access-from-files'] });
-    try {
-      const pictures = await photograph(browser, site, subscribers);
-      // The port differs on every run, so the window names the one `pnpm dev` uses.
-      await draw(browser, pictures, 'localhost:3000');
-    } finally {
-      await browser.close();
-    }
+    launch = puppeteer.launch({
+      executablePath: chrome(), headless: 'shell', args: ['--hide-scrollbars', '--allow-file-access-from-files'],
+      // Its own handlers would end this script before the cleanup had stopped the rest.
+      handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false,
+    });
+    const browser = await launch;
+    const pictures = await photograph(browser, site, subscribers);
+    // The port differs on every run, so the window names the one `pnpm dev` uses.
+    await draw(browser, pictures, 'localhost:3000');
   } finally {
-    for (const { child } of running) child.kill();
-    if (databaseStarted) execFileSync('pg_ctl', ['-D', data, '-m', 'immediate', '-w', 'stop'], { env, stdio: 'ignore' });
-    fs.rmSync(work, { recursive: true, force: true });
+    await cleanUp();
   }
 })().catch((error) => {
   console.error(error.message);
