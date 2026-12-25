@@ -40,6 +40,7 @@ const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 let cleaning;
 // Every caller shares one cleanup, so a second Ctrl-C waits for the first instead of cutting it short.
 const cleanUp = () => cleaning ??= (async () => {
+  console.log('Stopping the services and deleting the temporary folder');
   // PostgreSQL stops at once on SIGINT. On SIGTERM it waits for its clients to leave.
   for (const { child } of running) child.kill('SIGINT');
   // A program that still runs could write into the folder again, so all of them end before it is deleted.
@@ -48,7 +49,6 @@ const cleanUp = () => cleaning ??= (async () => {
   for (const signal of SIGNALS) process.off(signal, interrupted);
 })();
 async function interrupted(signal) {
-  if (!cleaning) console.error('\nStopping. This can take a few seconds.');
   await cleanUp();
   process.kill(process.pid, signal);
 }
