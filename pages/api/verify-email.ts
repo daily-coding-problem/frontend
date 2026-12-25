@@ -1,8 +1,14 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import type { NextApiRequest, NextApiResponse } from 'next';
 
-export async function POST(req: NextRequest) {
-	const { email } = await req.json();
+const UNAVAILABLE = 'We could not check your email address. Please try again later.';
+
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+	if (req.method !== 'POST') {
+		res.setHeader('Allow', 'POST');
+		return res.status(405).json({ message: 'Method not allowed' });
+	}
+
+	const { email } = req.body ?? {};
 
 	let ip;
 	if (process.env.NODE_ENV !== 'production') {
@@ -49,7 +55,7 @@ export async function POST(req: NextRequest) {
 
 		if (!testEmails.includes(email)) {
 			console.error(`Email ${email} is not a valid test email`);
-			return NextResponse.json({ isValid: false }, { status: 400 });
+			return res.status(400).json({ isValid: false });
 		}
 	}
 
@@ -57,17 +63,23 @@ export async function POST(req: NextRequest) {
 		const response = await fetch(`https://api.zerobounce.net/v2/validate?api_key=${process.env.ZEROBOUNCE_API_KEY}&email=${encodeURIComponent(email)}&ip_address=${encodeURIComponent(ip || '')}`);
 		const data = await response.json();
 
+		// ZeroBounce reports a bad key or spent credits as a 200 with no status, which says nothing about the address
+		if (!response.ok || !data.status) {
+			console.error(`Email check unavailable: ${response.status}`);
+			return res.status(502).json({ message: UNAVAILABLE });
+		}
+
 		const isValid = data.status === 'valid' && data.sub_status !== 'disposable';
 
 		if (isValid) {
 			console.log(`Email ${email} is valid`);
-			return NextResponse.json({ isValid: true });
+			return res.status(200).json({ isValid: true });
 		} else {
 			console.error(`Email ${email} is invalid`);
-			return NextResponse.json({ isValid: false }, { status: 400 });
+			return res.status(400).json({ isValid: false });
 		}
 	} catch (error) {
-		console.error('Error verifying email:', error);
-		return NextResponse.json({ message: 'Error verifying email' }, { status: 500 });
+		console.error(`Email check failed: ${(error as Error).name}`);
+		return res.status(502).json({ message: UNAVAILABLE });
 	}
 }

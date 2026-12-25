@@ -1,32 +1,35 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import type { NextApiRequest, NextApiResponse } from 'next';
 
-export async function POST(req: NextRequest) {
-	const { email, timeZone }: { email: string; timeZone: string } = await req.json();
+const FAILED = 'We could not sign you up. Please try again later.';
+
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+	if (req.method !== 'POST') {
+		res.setHeader('Allow', 'POST');
+		return res.status(405).json({ message: 'Method not allowed' });
+	}
+
+	const { email, timeZone } = req.body ?? {};
 
 	try {
-		console.info(`User subscribed: ${email}`);
-
-		const response = await fetch(`${process.env.API_SERVICE}/api/v1/users`, {
+		const response = await fetch(`${process.env.API_SERVICE}/api/v1/subscriptions/subscribe`, {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
 			},
-			body: JSON.stringify({
-				email,
-				timeZone,
-			}),
+			body: JSON.stringify({ email, timezone: timeZone }),
+			signal: AbortSignal.timeout(10_000),
 		});
 
-		if (!response.ok) {
-			const errorText = await response.text();
-			console.error(`Failed to save user: ${errorText}`);
-			return NextResponse.json({ error: errorText }, { status: response.status });
+		// The service accepts with 202 only, so another 2xx means API_SERVICE points at something else.
+		// Its text stays here: nothing it says may tell a visitor whether an address is already known.
+		if (response.status !== 202) {
+			console.error(`Subscribe refused: ${response.status}`);
+			return res.status(502).json({ message: FAILED });
 		}
 
-		return NextResponse.json({ success: true });
+		return res.status(200).json({ success: true });
 	} catch (error) {
-		console.error(`Error processing subscription: ${(error as Error).message}`);
-		return NextResponse.json({ error: (error as Error).message }, { status: 500 });
+		console.error(`Subscribe failed: ${(error as Error).name}`);
+		return res.status(502).json({ message: FAILED });
 	}
 }

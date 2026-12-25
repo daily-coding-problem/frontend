@@ -9,7 +9,7 @@ const SuccessModal: React.FC<SuccessModalProps> = ({ onClose }) => (
 		<div className="bg-white rounded-lg md:max-w-xl bg-opacity-100">
 			<div className="items-start p-4">
 				<div className="flex items-center w-full">
-					<div className="text-gray-900 font-medium text-lg">Subscribed 🎉</div>
+					<div className="text-gray-900 font-medium text-lg">Sign-up received 🎉</div>
 					<svg
 						onClick={onClose}
 						className="ml-auto fill-current text-gray-700 w-6 h-6 cursor-pointer"
@@ -20,13 +20,12 @@ const SuccessModal: React.FC<SuccessModalProps> = ({ onClose }) => (
 					</svg>
 				</div>
 				<p className="my-2 text-md">
-					You have successfully subscribed! To activate your subscription please
-					click the link in the email verification we just sent to your inbox.{' '}
-					<strong>If you do not see the email</strong> in your inbox please check
+					Your daily problems will arrive by email.{' '}
+					<strong>If you do not see one</strong> in your inbox please check
 					your spam folder as well as any other tabs such as promotions or updates.
 				</p>
 				<button onClick={onClose} className="w-full rounded-md bg-indigo-600 px-2.5 py-1.5 text-md font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
-					I have verified my email
+					Close
 				</button>
 			</div>
 		</div>
