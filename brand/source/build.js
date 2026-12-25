@@ -91,9 +91,12 @@ function chrome() {
 
 // What must be in none of the banner's pictures, checked in the page at the moment it is photographed.
 function forbidden() {
+  const header = document.querySelector('header');
   const visible = (el) => {
     const box = el.getBoundingClientRect();
-    return box.bottom > 0 && box.top < innerHeight && box.width > 0 && getComputedStyle(el).visibility !== 'hidden';
+    // What has scrolled under the solid header is not in the picture.
+    const roof = header.contains(el) ? 0 : header.getBoundingClientRect().bottom;
+    return box.bottom > roof && box.top < innerHeight && box.width > 0 && getComputedStyle(el).visibility !== 'hidden';
   };
   const found = [];
   // Hiding the logos must not have taken the rest of the page with them.
@@ -103,8 +106,10 @@ function forbidden() {
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walk.nextNode(); node; node = walk.nextNode()) {
     if (!visible(node.parentElement)) continue;
-    if (/\$\s?\d/.test(node.textContent)) found.push('a price');
-    if (/\S+@\S+\.\w+/.test(node.textContent)) found.push('an email address');
+    // The page builds a price from several pieces of text, so the whole paragraph is read.
+    const { textContent } = node.parentElement.closest('p') || node.parentElement;
+    if (/\$\s*\d/.test(textContent)) found.push('a price');
+    if (/\S+@\S+\.\w+/.test(textContent)) found.push('an email address');
   }
   return found;
 }
@@ -117,7 +122,9 @@ async function photograph(browser, site, subscribers) {
   tab.on('request', (r) => (r.url().startsWith(`${site}/`) || r.url().startsWith('data:') ? r.continue() : r.abort()));
   const open = async () => {
     await tab.goto(`${site}/`, { waitUntil: 'load' });
-    await tab.addStyleTag({ content: 'html{scroll-behavior:auto!important}::-webkit-scrollbar{display:none}section>div:has(img[src*="/logos/"]){visibility:hidden}' });
+    // The header is made solid because the text scrolled under the see-through one smears into the picture.
+    // The plan cards' shadow reaches past their section, into the top of the next view.
+    await tab.addStyleTag({ content: 'html{scroll-behavior:auto!important}::-webkit-scrollbar{display:none}header{background:#fff!important;backdrop-filter:none!important}#plans *{box-shadow:none!important}section>div:has(img[src*="/logos/"]){visibility:hidden}' });
     await tab.evaluate(() => document.fonts.ready);
     // The form ignores typing until React has taken over the server's page.
     await tab.waitForFunction(() => Object.keys(document.querySelector('form')).some((k) => k.startsWith('__react')));
@@ -140,18 +147,12 @@ async function photograph(browser, site, subscribers) {
   const under = (text) => tab.evaluate((wanted) => {
     const found = [...document.querySelectorAll('main section *')].find((el) => el.textContent.trim() === wanted);
     if (!found) throw new Error(`Nothing on the page reads "${wanted}"`);
-    return Math.round(found.getBoundingClientRect().top + scrollY - document.querySelector('header').offsetHeight - 24);
+    return Math.round(found.getBoundingClientRect().top + scrollY - document.querySelector('header').offsetHeight - 4);
   }, text);
   // Scrolls from a section's heading to where the section's end meets the window's.
   const scroll = async (heading) => {
     await open();
     const top = await under(heading);
-    // The header is see-through, so the section before would show behind it, its plan cards included.
-    await tab.evaluate((y) => {
-      for (const s of document.querySelectorAll('main section')) {
-        if (s.getBoundingClientRect().bottom + scrollY <= y + innerHeight / 2) s.style.visibility = 'hidden';
-      }
-    }, top);
     const end = await tab.evaluate((y) => {
       const section = [...document.querySelectorAll('main section')].find((s) => s.getBoundingClientRect().bottom + scrollY > y + innerHeight / 2);
       return Math.round(section.getBoundingClientRect().bottom + scrollY - innerHeight);
@@ -166,13 +167,13 @@ async function photograph(browser, site, subscribers) {
 
   const curriculum = await scroll('Curriculum');
   // The still picture opens on the first weeks, which says more than the heading does.
-  await tab.evaluate((y) => scrollTo(0, y), await under('Week 1') - 12);
+  await tab.evaluate((y) => scrollTo(0, y), await under('Week 1') - 32);
   const [still] = await shot(0);
   const questions = await scroll('Questions?');
 
   await open();
   // Brings the whole form card into the window.
-  await tab.evaluate((y) => scrollTo(0, y), await under('Start learning now.') - 40);
+  await tab.evaluate((y) => scrollTo(0, y), await under('Start learning now.') - 60);
   const signUp = [await shot(1.2)];
   const before = subscribers();
   await tab.type('input[type="email"]', 'you@example.com');
