@@ -74,6 +74,8 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ### Docker
 
+Create the `.env` file from [Installation](#installation) first: the build fails without the two `NEXT_PUBLIC_SUPABASE_` settings. `pnpm install` is not needed. The build writes those two settings into the pages, so build again after changing them.
+
 Build the Docker image.
 
 ```bash
@@ -85,6 +87,10 @@ Run the Docker container.
 ```bash
 docker compose up
 ```
+
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the application.
+
+Inside the container, `localhost` is the container itself, so the example `API_SERVICE` and `MAIL_SERVICE` addresses do not reach services on your computer. With Docker Desktop, set them to `http://host.docker.internal:8080` and `http://host.docker.internal:8081`.
 
 ### Sample problem
 

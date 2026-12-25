@@ -2,3 +2,7 @@
 .vscode
 npm-debug.log
 yarn-error.log
+**/node_modules
+.next
+
+# .env stays in: the build reads the Supabase settings from it and fails without them
