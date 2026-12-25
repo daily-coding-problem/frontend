@@ -1,14 +1,26 @@
-# Daily Coding Problem (DCP)
+<h1>
+  <img src="brand/logo.svg" width="44" height="44" align="absmiddle" alt=""> Frontend
+</h1>
 
-[![License: PolyForm Shield 1.0.0](https://img.shields.io/badge/License-PolyForm%20Shield%201.0.0-blue.svg)](https://polyformproject.org/licenses/shield/1.0.0/)
+<p>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="brand/banner.png">
+    <img src="brand/banner.gif" width="800" alt="The Daily Coding Problem website: the curriculum, common questions and the sign-up form.">
+  </picture>
+</p>
 
-![Docker](https://img.shields.io/badge/-Docker-2496ED?style=flat-square&logo=Docker&logoColor=white)
-![React](https://img.shields.io/badge/-React-61DAFB?style=flat-square&logo=react&logoColor=black)
-![Tailwind-CSS](https://img.shields.io/badge/-Tailwind_CSS-white?style=flat-square&logo=tailwind-css&logoColor=38bdf9)
-![PostgreSQL](https://img.shields.io/badge/-PostgreSQL-336791?style=flat-square&logo=postgresql&logoColor=white)
-![Supabase](https://img.shields.io/badge/-Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
+<p>
+  <a href="pages"><img src="https://img.shields.io/badge/Next.js%2015-pages-DDD7F4?style=flat-square&labelColor=211B42&logo=nextdotjs&logoColor=DDD7F4" alt="Built with Next.js"></a>
+  <a href="components"><img src="https://img.shields.io/badge/React-components-DDD7F4?style=flat-square&labelColor=211B42&logo=react&logoColor=DDD7F4" alt="React components"></a>
+  <a href="tsconfig.json"><img src="https://img.shields.io/badge/TypeScript-code-DDD7F4?style=flat-square&labelColor=211B42&logo=typescript&logoColor=DDD7F4" alt="Written in TypeScript"></a>
+  <a href="tailwind.config.js"><img src="https://img.shields.io/badge/Tailwind%20CSS-styles-DDD7F4?style=flat-square&labelColor=211B42&logo=tailwindcss&logoColor=DDD7F4" alt="Styled with Tailwind CSS"></a>
+  <a href="lib/supabase"><img src="https://img.shields.io/badge/Supabase-accounts-DDD7F4?style=flat-square&labelColor=211B42&logo=supabase&logoColor=DDD7F4" alt="Accounts in Supabase"></a>
+  <a href="Dockerfile"><img src="https://img.shields.io/badge/Docker-run-DDD7F4?style=flat-square&labelColor=211B42&logo=docker&logoColor=DDD7F4" alt="Runs in Docker"></a>
+  <a href=".flox/env/manifest.toml"><img src="https://img.shields.io/badge/Flox-dev%20env-DDD7F4?style=flat-square&labelColor=211B42" alt="Developed and checked with Flox"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/PolyForm%20Shield%201.0.0-license-DDD7F4?style=flat-square&labelColor=211B42" alt="PolyForm Shield 1.0.0 license"></a>
+</p>
 
-![preview](assets/preview.png)
+The Daily Coding Problem website: a twelve-week curriculum, answers to common questions and a sign-up form for the daily problem emails.
 
 An application whose goal is to provide a platform for users to solve daily coding problems and improve their problem-solving skills. Users sign up by providing their email address and DCP will send them a daily coding problem to solve. If the user would like solutions to their past problems, they can upgrade to a _premium_ account.
 
