@@ -76,13 +76,20 @@ docker compose up
 
 ## Test
 
-This project has no test suite. Its checks run locally with [Bellows](https://github.com/cinderwood-labs/bellows), not a hosted workflow. Run this from a committed change:
+This project has no test suite, and its checks do not run on a hosted service. The maintainers run them locally with Bellows, a local check runner. Run this from a committed change. It needs Bellows and [Flox](https://flox.dev) installed:
 
 ```bash
 bellows verify --repository daily-coding-problem/frontend --base origin/main --profile local
 ```
 
-It installs with the frozen lockfile, type checks, and builds the production site on Node 18 inside the [Flox](https://flox.dev) environment in `.flox/`, using placeholder Supabase settings.
+It installs with the frozen lockfile, type checks, and builds the production site on Node 18 inside the Flox environment in `.flox/`, using placeholder Supabase settings.
+
+Anyone can also run the type check and build on Node 18 after the Installation steps:
+
+```bash
+pnpm exec tsc --noEmit
+pnpm build
+```
 
 ## License
 
