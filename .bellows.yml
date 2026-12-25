@@ -13,6 +13,9 @@ profiles:
       typecheck:
         argv: [pnpm, exec, tsc, --noEmit]
         needs: [install]
+      test:
+        argv: [pnpm, test]
+        needs: [install]
       build:
         argv: [env, NEXT_TELEMETRY_DISABLED=1, "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:1", NEXT_PUBLIC_SUPABASE_ANON_KEY=check, pnpm, build]
         needs: [typecheck]

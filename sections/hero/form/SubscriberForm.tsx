@@ -33,25 +33,26 @@ const SubscriberForm: React.FC<SubscriberFormProps> = ({ onSuccess, formValues }
 		setError('');
 		setShowConfetti(false);
 
-		const isEmailValid = await verifyEmail(data.email);
-		if (!isEmailValid) {
-			setError('Email is invalid. Please enter a valid email address.');
-			toast.error('Email is invalid. Please enter a valid email address.');
-			return;
-		}
-
-		const dataWithTimezone = {
-			...data,
-			timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
+		const fail = (message: string) => {
+			setError(message);
+			toast.error(message);
 		};
 
 		try {
+			if (!await verifyEmail(data.email)) {
+				fail('Email is invalid. Please enter a valid email address.');
+				return;
+			}
+
 			const response = await fetch('/api/subscribe', {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json'
 				},
-				body: JSON.stringify(dataWithTimezone)
+				body: JSON.stringify({
+					...data,
+					timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
+				})
 			});
 
 			if (response.ok) {
@@ -59,11 +60,11 @@ const SubscriberForm: React.FC<SubscriberFormProps> = ({ onSuccess, formValues }
 				onSuccess();
 			} else {
 				const { message } = await response.json();
-				setError(message);
-				toast.error(message);
+				fail(message);
 			}
-		} catch (error) {
-			setError('An error occurred. Please try again later.');
+		} catch {
+			// The email check could not run, or a server answered with no readable message
+			fail('We could not sign you up. Please try again later.');
 		}
 	}
 

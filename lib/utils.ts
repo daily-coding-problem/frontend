@@ -11,25 +11,28 @@ const prettyPrint = (name: string) => {
 		.replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-const verifyEmail = async (email: string) => {
-	try {
-		const response = await fetch('/api/verify-email', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json'
-			},
-			body: JSON.stringify({ email })
-		});
+// Throws when the address could not be checked, which says nothing about the address itself
+const verifyEmail = async (email: string): Promise<boolean> => {
+	const response = await fetch('/api/verify-email', {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json'
+		},
+		body: JSON.stringify({ email })
+	});
 
-		if (response.ok) {
-			const { isValid } = await response.json();
-			return isValid;
-		} else {
-			return false;
-		}
-	} catch (error) {
+	// 400 is the route's answer for an address that failed the check
+	if (response.status === 400) {
 		return false;
 	}
+
+	if (!response.ok) {
+		throw new Error(`Email check failed: ${response.status}`);
+	}
+
+	const { isValid } = await response.json();
+
+	return isValid;
 };
 
 export {
