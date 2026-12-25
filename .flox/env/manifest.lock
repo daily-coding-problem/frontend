@@ -11,7 +11,7 @@
         "pkg-group": "node"
       },
       "pnpm": {
-        "pkg-path": "pnpm_9",
+        "pkg-path": "pnpm_10",
         "pkg-group": "pnpm"
       }
     },
@@ -124,96 +124,6 @@
       "priority": 5
     },
     {
-      "attr_path": "pnpm_9",
-      "broken": false,
-      "derivation": "/nix/store/hk9x135rd5n9fkl6v7brm8lflh5wv83c-pnpm-9.15.9.drv",
-      "description": "Fast, disk space efficient package manager for JavaScript",
-      "install_id": "pnpm",
-      "license": "MIT",
-      "locked_url": "https://github.com/flox/nixpkgs?rev=d407951447dcd00442e97087bf374aad70c04cea",
-      "name": "pnpm-9.15.9",
-      "pname": "pnpm_9",
-      "rev": "d407951447dcd00442e97087bf374aad70c04cea",
-      "rev_count": 1027867,
-      "rev_date": "2026-07-05T04:06:12Z",
-      "scrape_date": "2026-07-06T03:13:35.138761Z",
-      "stabilities": [
-        "staging",
-        "unstable"
-      ],
-      "unfree": false,
-      "version": "9.15.9",
-      "outputs_to_install": [
-        "out"
-      ],
-      "outputs": {
-        "out": "/nix/store/d44l19gviyhwbh8qhgrqaibn7lisin2x-pnpm-9.15.9"
-      },
-      "system": "aarch64-darwin",
-      "group": "pnpm",
-      "priority": 5
-    },
-    {
-      "attr_path": "pnpm_9",
-      "broken": false,
-      "derivation": "/nix/store/p7if7d6nc5q3xx8zl89wszp33n60grgh-pnpm-9.15.9.drv",
-      "description": "Fast, disk space efficient package manager for JavaScript",
-      "install_id": "pnpm",
-      "license": "MIT",
-      "locked_url": "https://github.com/flox/nixpkgs?rev=d407951447dcd00442e97087bf374aad70c04cea",
-      "name": "pnpm-9.15.9",
-      "pname": "pnpm_9",
-      "rev": "d407951447dcd00442e97087bf374aad70c04cea",
-      "rev_count": 1027867,
-      "rev_date": "2026-07-05T04:06:12Z",
-      "scrape_date": "2026-07-06T03:42:20.047864Z",
-      "stabilities": [
-        "staging",
-        "unstable"
-      ],
-      "unfree": false,
-      "version": "9.15.9",
-      "outputs_to_install": [
-        "out"
-      ],
-      "outputs": {
-        "out": "/nix/store/l5f76f82gh2p5wm870l9ssqdsblciin1-pnpm-9.15.9"
-      },
-      "system": "aarch64-linux",
-      "group": "pnpm",
-      "priority": 5
-    },
-    {
-      "attr_path": "pnpm_9",
-      "broken": false,
-      "derivation": "/nix/store/xyrzhs6bhf56xhbcjkfmq8slzch5bllp-pnpm-9.15.9.drv",
-      "description": "Fast, disk space efficient package manager for JavaScript",
-      "install_id": "pnpm",
-      "license": "MIT",
-      "locked_url": "https://github.com/flox/nixpkgs?rev=d407951447dcd00442e97087bf374aad70c04cea",
-      "name": "pnpm-9.15.9",
-      "pname": "pnpm_9",
-      "rev": "d407951447dcd00442e97087bf374aad70c04cea",
-      "rev_count": 1027867,
-      "rev_date": "2026-07-05T04:06:12Z",
-      "scrape_date": "2026-07-06T04:41:26.542855Z",
-      "stabilities": [
-        "staging",
-        "unstable"
-      ],
-      "unfree": false,
-      "version": "9.15.9",
-      "outputs_to_install": [
-        "out"
-      ],
-      "outputs": {
-        "out": "/nix/store/rll1w8vlq97r4hqf7dl1vv4lwl1sm6aj-pnpm-9.15.9"
-      },
-      "system": "x86_64-linux",
-      "group": "pnpm",
-      "priority": 5
-    },
-    {
       "attr_path": "git",
       "broken": false,
       "derivation": "/nix/store/5pv23n7mhi0cc5h0wwmmjkk98db61178-git-2.56.1.drv",
@@ -309,6 +219,96 @@
       },
       "system": "x86_64-linux",
       "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "pnpm_10",
+      "broken": false,
+      "derivation": "/nix/store/bx8n95pz7ppj9jbhxl3xrbghwgnhjx87-pnpm-10.34.7.drv",
+      "description": "Fast, disk space efficient package manager for JavaScript",
+      "install_id": "pnpm",
+      "license": "MIT",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+      "name": "pnpm-10.34.7",
+      "pname": "pnpm_10",
+      "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+      "rev_count": 1143916,
+      "rev_date": "2026-12-16T22:32:21Z",
+      "scrape_date": "2026-12-18T05:53:25.827788Z",
+      "stabilities": [
+        "unstable",
+        "staging"
+      ],
+      "unfree": false,
+      "version": "10.34.7",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/bd2yhmvm5fmrvwvn3khk3ad5dmnpydgz-pnpm-10.34.7"
+      },
+      "system": "aarch64-darwin",
+      "group": "pnpm",
+      "priority": 5
+    },
+    {
+      "attr_path": "pnpm_10",
+      "broken": false,
+      "derivation": "/nix/store/px3b7c1y96s0p56ffplgzp7zir5kxy1q-pnpm-10.34.7.drv",
+      "description": "Fast, disk space efficient package manager for JavaScript",
+      "install_id": "pnpm",
+      "license": "MIT",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+      "name": "pnpm-10.34.7",
+      "pname": "pnpm_10",
+      "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+      "rev_count": 1143916,
+      "rev_date": "2026-12-16T22:32:21Z",
+      "scrape_date": "2026-12-18T06:23:53.987984Z",
+      "stabilities": [
+        "unstable",
+        "staging"
+      ],
+      "unfree": false,
+      "version": "10.34.7",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/j3ccbzrdf4gn42cc41nv16yxsgvdf1pm-pnpm-10.34.7"
+      },
+      "system": "aarch64-linux",
+      "group": "pnpm",
+      "priority": 5
+    },
+    {
+      "attr_path": "pnpm_10",
+      "broken": false,
+      "derivation": "/nix/store/7clsgjql5jm8j7n67zac1i2f1q60bsbf-pnpm-10.34.7.drv",
+      "description": "Fast, disk space efficient package manager for JavaScript",
+      "install_id": "pnpm",
+      "license": "MIT",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+      "name": "pnpm-10.34.7",
+      "pname": "pnpm_10",
+      "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+      "rev_count": 1143916,
+      "rev_date": "2026-12-16T22:32:21Z",
+      "scrape_date": "2026-12-18T06:57:00.755332Z",
+      "stabilities": [
+        "unstable",
+        "staging"
+      ],
+      "unfree": false,
+      "version": "10.34.7",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/yqi6zfnx6iwvbn9vck9gwnk02cq4hdmx-pnpm-10.34.7"
+      },
+      "system": "x86_64-linux",
+      "group": "pnpm",
       "priority": 5
     }
   ]

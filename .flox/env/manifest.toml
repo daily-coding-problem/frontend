@@ -4,7 +4,7 @@ schema-version = "1.12.0"
 git.pkg-path = "git"
 nodejs.pkg-path = "nodejs_18"
 nodejs.pkg-group = "node"
-pnpm.pkg-path = "pnpm_9"
+pnpm.pkg-path = "pnpm_10"
 pnpm.pkg-group = "pnpm"
 
 [options]
