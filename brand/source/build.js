@@ -321,9 +321,13 @@ async function draw(browser, { still, views }, address) {
   // ffmpeg's concat reader needs the last frame listed again to honour its duration, then applies it
   // twice, so -t cuts the movie at the summed time.
   fs.writeFileSync(path.join(out, 'frames.txt'), `${list}file '${last}'\n`);
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-i', path.join(out, 'frames.txt'), '-t', total.toFixed(2), '-vf',
+  // ffmpeg empties its output file before it writes, so the committed animation is replaced only by a finished one.
+  const animation = path.join(out, 'banner.gif');
+  await run('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-i', path.join(out, 'frames.txt'), '-t', total.toFixed(2), '-vf',
     'fps=10,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
-    '-loop', '0', path.join(root, 'brand/banner.gif')]);
+    '-loop', '0', animation], { stdio: ['ignore', 'inherit', 'inherit'] });
+  // A rename, unlike a copy, cannot stop halfway.
+  fs.renameSync(animation, path.join(root, 'brand/banner.gif'));
   console.log(`Drew banner.png and banner.gif, ${total.toFixed(1)} seconds`);
 }
 
