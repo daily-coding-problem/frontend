@@ -1,0 +1,10 @@
+{
+  "name": "frontend-banner",
+  "private": true,
+  "scripts": {
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "26.3.0"
+  }
+}
