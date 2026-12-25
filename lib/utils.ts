@@ -11,6 +11,9 @@ const prettyPrint = (name: string) => {
 		.replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
+// Its message is written for the visitor, unlike that of any other error a check can throw
+class SignUpLimitError extends Error {}
+
 // Throws when the address could not be checked, which says nothing about the address itself
 const verifyEmail = async (email: string): Promise<boolean> => {
 	const response = await fetch('/api/verify-email', {
@@ -26,6 +29,10 @@ const verifyEmail = async (email: string): Promise<boolean> => {
 		return false;
 	}
 
+	if (response.status === 429) {
+		throw new SignUpLimitError((await response.json()).message);
+	}
+
 	if (!response.ok) {
 		throw new Error(`Email check failed: ${response.status}`);
 	}
@@ -36,6 +43,7 @@ const verifyEmail = async (email: string): Promise<boolean> => {
 };
 
 export {
+	SignUpLimitError,
 	prettyPrint,
 	verifyEmail
 };

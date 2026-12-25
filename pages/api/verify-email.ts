@@ -1,11 +1,18 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { visitorLimit } from '../../lib/visitor-limit';
 
 const UNAVAILABLE = 'We could not check your email address. Please try again later.';
+
+const overLimit = visitorLimit();
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
 	if (req.method !== 'POST') {
 		res.setHeader('Allow', 'POST');
 		return res.status(405).json({ message: 'Method not allowed' });
+	}
+
+	if (overLimit(req, res)) {
+		return;
 	}
 
 	const { email } = req.body ?? {};
@@ -54,7 +61,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 		];
 
 		if (!testEmails.includes(email)) {
-			console.error(`Email ${email} is not a valid test email`);
+			console.error('Email check refused: not one of the ZeroBounce test emails');
 			return res.status(400).json({ isValid: false });
 		}
 	}
@@ -72,10 +79,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 		const isValid = data.status === 'valid' && data.sub_status !== 'disposable';
 
 		if (isValid) {
-			console.log(`Email ${email} is valid`);
+			console.log('Email check passed');
 			return res.status(200).json({ isValid: true });
 		} else {
-			console.error(`Email ${email} is invalid`);
+			console.error('Email check found an invalid address');
 			return res.status(400).json({ isValid: false });
 		}
 	} catch (error) {

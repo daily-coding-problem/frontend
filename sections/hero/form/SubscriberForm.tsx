@@ -3,7 +3,7 @@ import { useForm, SubmitHandler } from 'react-hook-form';
 import { useState, useEffect } from 'react';
 import { z } from 'zod';
 import ConfettiButton from '@components/ConfettiButton';
-import {verifyEmail} from "@lib/utils";
+import {SignUpLimitError, verifyEmail} from "@lib/utils";
 import {toast} from "react-hot-toast";
 
 interface SubscriberFormProps {
@@ -62,9 +62,9 @@ const SubscriberForm: React.FC<SubscriberFormProps> = ({ onSuccess, formValues }
 				const { message } = await response.json();
 				fail(message);
 			}
-		} catch {
-			// The email check could not run, or a server answered with no readable message
-			fail('We could not sign you up. Please try again later.');
+		} catch (error) {
+			// Otherwise the email check could not run, or a server answered with no readable message
+			fail(error instanceof SignUpLimitError ? error.message : 'We could not sign you up. Please try again later.');
 		}
 	}
 
