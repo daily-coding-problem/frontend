@@ -74,6 +74,10 @@ Run the Docker container.
 docker compose up
 ```
 
+### Sample problem
+
+The home page shows a random problem from the [mail service](https://github.com/daily-coding-problem/mail-service). The site's server asks for it at `MAIL_SERVICE`, so that address must be reachable from the server, not from visitors' browsers. Visitors share one sample for five minutes, because the mail service renders samples and the daily emails under one shared limit.
+
 ### Sign-up limit
 
 One visitor can check 10 email addresses and sign up 10 addresses a day. After that the form asks them to try again tomorrow. A visitor is a network address, so people who share one connection share its limit.
@@ -87,7 +91,7 @@ The counts are kept in the memory of the running site. A restart clears them, an
 
 ## Test
 
-The tests in `test/` cover the sign-up routes and call nothing outside your computer. Checks do not run on a hosted service. The maintainers run them locally with Bellows, a local check runner. Run this from a committed change. It needs Bellows and [Flox](https://flox.dev) installed:
+The tests in `test/` cover the sign-up routes and the home page's sample problem, and call nothing outside your computer. Checks do not run on a hosted service. The maintainers run them locally with Bellows, a local check runner. Run this from a committed change. It needs Bellows and [Flox](https://flox.dev) installed:
 
 ```bash
 bellows verify --repository daily-coding-problem/frontend --base origin/main --profile local

@@ -3,20 +3,12 @@
 // Intent: one visitor cannot repeatedly call the email check or sign-up, spending ZeroBounce credits or
 // signing up other people's addresses in bulk, and a checked address is never written to the server log.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import http from 'node:http';
-import { createRequire } from 'node:module';
 import { after, before, beforeEach, test } from 'node:test';
-import ts from 'typescript';
+import * as site from '../test-support/site.mjs';
 
-// Transpiled here because the check's Node 18 cannot load TypeScript
-const require = createRequire(import.meta.url);
-require.extensions['.ts'] = (module, file) => module._compile(ts.transpileModule(readFileSync(file, 'utf8'), {
-	compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-}).outputText, file);
-
-const subscribe = require('../pages/api/subscribe.ts').default;
-const verifyEmail = require('../pages/api/verify-email.ts').default;
+const subscribe = site.load('pages/api/subscribe.ts');
+const verifyEmail = site.load('pages/api/verify-email.ts');
 
 const FAILED = { message: 'We could not sign you up. Please try again later.' };
 const LIMITED = { message: 'Too many sign-ups from your network. Please try again tomorrow.' };
@@ -47,16 +39,9 @@ beforeEach(() => {
 // The routes remember their callers between tests, so each call is a new visitor unless a test names one
 let visitors = 0;
 
-async function call(handler, body, { method = 'POST', address = `192.0.2.${++visitors}`, forwarded } = {}) {
-	const result = { headers: {} };
-	const res = {
-		setHeader: (name, value) => result.headers[name] = value,
-		status: (status) => (result.status = status, res),
-		json: (json) => (result.json = json, res),
-	};
+function call(handler, body, { method = 'POST', address = `192.0.2.${++visitors}`, forwarded } = {}) {
 	const headers = forwarded ? { 'x-forwarded-for': forwarded } : {};
-	await handler({ method, body, headers, socket: { remoteAddress: address } }, res);
-	return result;
+	return site.call(handler, { method, body, headers, socket: { remoteAddress: address } });
 }
 
 const visitor = { email: 'ada.madeup@example.test', timeZone: 'America/New_York' };

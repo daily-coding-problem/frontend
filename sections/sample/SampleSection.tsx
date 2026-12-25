@@ -29,7 +29,7 @@ const SampleSection: React.FC = () => {
 							width="100%"
 							height="700"
 							className="card shadow-lg rounded-lg my-5"
-							src={`${process.env.MAIL_SERVICE}/api/v1/mail/problem/random`}
+							src="/api/sample-problem"
 						></iframe>
 					</div>
 				</div>
