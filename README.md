@@ -5,7 +5,7 @@
 <p>
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="brand/banner.png">
-    <img src="brand/banner.gif" width="800" alt="The Daily Coding Problem website: the curriculum, common questions and the sign-up form.">
+    <img src="brand/banner.gif" width="800" alt="The Daily Coding Problem website: the curriculum, a sample problem, common questions and the sign-up form.">
   </picture>
 </p>
 
@@ -20,7 +20,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/PolyForm%20Shield%201.0.0-license-DDD7F4?style=flat-square&labelColor=211B42" alt="PolyForm Shield 1.0.0 license"></a>
 </p>
 
-The Daily Coding Problem website: a twelve-week curriculum, answers to common questions and a sign-up form for the daily problem emails.
+The Daily Coding Problem website: a twelve-week curriculum, a sample problem, answers to common questions and a sign-up form for the daily problem emails.
 
 An application whose goal is to provide a platform for users to solve daily coding problems and improve their problem-solving skills. Users sign up by providing their email address and DCP will send them a daily coding problem to solve. If the user would like solutions to their past problems, they can upgrade to a _premium_ account.
 
