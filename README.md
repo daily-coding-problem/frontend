@@ -18,6 +18,7 @@ An application whose goal is to provide a platform for users to solve daily codi
 - [Features](#features)
 - [Installation](#installation)
 - [Usage](#usage)
+- [Test](#test)
 - [License](#license)
 
 ## Project Overview
@@ -72,6 +73,16 @@ Run the Docker container.
 ```bash
 docker compose up
 ```
+
+## Test
+
+This project has no test suite. Its checks run locally with [Bellows](https://github.com/cinderwood-labs/bellows), not a hosted workflow. Run this from a committed change:
+
+```bash
+bellows verify --repository daily-coding-problem/frontend --base origin/main --profile local
+```
+
+It installs with the frozen lockfile, type checks, and builds the production site on Node 18 inside the [Flox](https://flox.dev) environment in `.flox/`, using placeholder Supabase settings.
 
 ## License
 
