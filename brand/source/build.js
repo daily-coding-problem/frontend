@@ -4,7 +4,7 @@ const net = require('net');
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
-const { execFileSync, spawn, spawnSync } = require('child_process');
+const { execFileSync, spawn } = require('child_process');
 const { pathToFileURL } = require('url');
 const puppeteer = require('puppeteer-core');
 
@@ -330,10 +330,10 @@ async function draw(browser, { still, views }, address) {
 (async () => {
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
+  const [dbPort, apiPort, emailPort, mailPort, sitePort] = [await freePort(), await freePort(), await freePort(), await freePort(), await freePort()];
   for (const signal of SIGNALS) process.on(signal, interrupted);
   work = fs.mkdtempSync(path.join(os.tmpdir(), 'banner-'));
   const data = path.join(work, 'data');
-  const [dbPort, apiPort, emailPort, mailPort, sitePort] = [await freePort(), await freePort(), await freePort(), await freePort(), await freePort()];
   const pg = { ...env, PGHOST: HOST, PGPORT: String(dbPort), PGUSER: 'banner', PGDATABASE: 'banner' };
   const site = `http://${HOST}:${sitePort}`;
   // Made up for this run only.
@@ -351,7 +351,9 @@ async function draw(browser, { still, views }, address) {
     await run('initdb', ['-D', data, '-U', 'banner', '--auth=trust', '--locale=C', '-E', 'UTF8'], { env, stdio: 'ignore' });
     // Started without pg_ctl, which would put it in its own session, out of Ctrl-C's reach.
     start('postgres', 'postgres', ['-D', data, '-p', String(dbPort), '-c', `listen_addresses=${HOST}`, '-c', 'unix_socket_directories='], { env });
-    await waitUntil(() => spawnSync('pg_isready', ['-q'], { env: pg }).status === 0, 'PostgreSQL');
+    // Read from this database's own folder, as pg_ctl does, because another server could answer on the port.
+    const status = path.join(data, 'postmaster.pid');
+    await waitUntil(() => fs.existsSync(status) && /^ready *$/m.test(fs.readFileSync(status, 'utf8')), 'PostgreSQL');
     execFileSync('createdb', [], { env: pg });
     for (const file of [path.join(database, 'init.sql'), path.join(__dirname, 'sample-problem.sql')]) {
       execFileSync('psql', ['-q', '-v', 'ON_ERROR_STOP=1', '-f', file], { env: pg, stdio: ['ignore', 'ignore', 'inherit'] });

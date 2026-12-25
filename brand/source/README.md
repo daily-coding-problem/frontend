@@ -10,9 +10,9 @@ when you interrupt it. Every setting is a made-up value, no mail is sent, and
 `zerobounce-stand-in.js` answers the email check in place of the paid ZeroBounce service.
 
 It needs [Flox](https://flox.dev) (the website's own Node.js and pnpm), Java 22, Maven, PostgreSQL
-(`initdb`, `postgres`, `pg_isready`, `createdb`, `psql`), Node.js 22.12 or newer to run the script
-itself, ffmpeg, `lsof` and a headless Chrome. It finds the one
-`npx playwright install chromium-headless-shell` installs; set `CHROME` to use another.
+(`initdb`, `postgres`, `createdb`, `psql`), Node.js 22.12 or newer to run the script itself, ffmpeg,
+`lsof` and a headless Chrome. It finds the one `npx playwright install chromium-headless-shell`
+installs; set `CHROME` to use another.
 
 Check out `database`, `api-service`, `mail-service` and `email-service` beside this repository,
 or name their folders in `DATABASE_DIR`, `API_SERVICE_DIR`, `MAIL_SERVICE_DIR` and
