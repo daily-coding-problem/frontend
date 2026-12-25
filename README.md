@@ -74,6 +74,17 @@ Run the Docker container.
 docker compose up
 ```
 
+### Sign-up limit
+
+One visitor can check 10 email addresses and sign up 10 addresses a day. After that the form asks them to try again tomorrow. A visitor is a network address, so people who share one connection share its limit.
+
+Set `TRUSTED_PROXIES` to match how visitors reach the site:
+
+- `0`, the default, when they connect to it directly. Behind a proxy this would count all visitors as one.
+- The number of proxies, when every request passes through proxies you run and each adds the caller to `X-Forwarded-For`. A number that is too high lets visitors make up an address and avoid the limit.
+
+The counts are kept in the memory of the running site. A restart clears them, and each copy of the site counts on its own.
+
 ## Test
 
 The tests in `test/` cover the sign-up routes and call nothing outside your computer. Checks do not run on a hosted service. The maintainers run them locally with Bellows, a local check runner. Run this from a committed change. It needs Bellows and [Flox](https://flox.dev) installed:

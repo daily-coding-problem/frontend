@@ -1,11 +1,18 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { visitorLimit } from '../../lib/visitor-limit';
 
 const FAILED = 'We could not sign you up. Please try again later.';
+
+const overLimit = visitorLimit();
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
 	if (req.method !== 'POST') {
 		res.setHeader('Allow', 'POST');
 		return res.status(405).json({ message: 'Method not allowed' });
+	}
+
+	if (overLimit(req, res)) {
+		return;
 	}
 
 	const { email, timeZone } = req.body ?? {};
