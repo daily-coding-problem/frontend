@@ -1,7 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 
-// The mail service renders samples and the daily emails under one shared limit of 100 per 15 minutes, so a
-// request for every visit would stop the daily emails. Visitors within this time share one sample instead.
+// The mail service limits sample renders to 100 per 15 minutes for each network address, and this server makes
+// every request from one address, so a request for every visit would use up that limit. Visitors within this
+// time share one sample instead. Daily emails are not counted against the limit.
 const HELD_FOR = 5 * 60 * 1000;
 
 const FAILED = `<!DOCTYPE html>

@@ -88,7 +88,7 @@ docker compose up
 
 ### Sample problem
 
-The home page shows a random problem from the [mail service](https://github.com/daily-coding-problem/mail-service). The site's server asks for it at `MAIL_SERVICE`, so that address must be reachable from the server, not from visitors' browsers. Visitors share one sample for five minutes, because the mail service renders samples and the daily emails under one shared limit.
+The home page shows a random problem from the [mail service](https://github.com/daily-coding-problem/mail-service). The site's server asks for it at `MAIL_SERVICE`, so that address must be reachable from the server, not from visitors' browsers. Visitors share one sample for five minutes, because the mail service limits sample renders to 100 per 15 minutes for each network address, and the site's server makes every request from one address. Daily emails are not counted against that limit.
 
 ### Sign-up limit
 
