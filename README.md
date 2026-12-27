@@ -10,14 +10,14 @@
 </p>
 
 <p>
-  <a href="pages"><img src="https://img.shields.io/badge/Next.js%2015-pages-DDD7F4?style=flat-square&labelColor=211B42&logo=nextdotjs&logoColor=DDD7F4" alt="Built with Next.js"></a>
-  <a href="components"><img src="https://img.shields.io/badge/React-components-DDD7F4?style=flat-square&labelColor=211B42&logo=react&logoColor=DDD7F4" alt="React components"></a>
-  <a href="tsconfig.json"><img src="https://img.shields.io/badge/TypeScript-code-DDD7F4?style=flat-square&labelColor=211B42&logo=typescript&logoColor=DDD7F4" alt="Written in TypeScript"></a>
-  <a href="tailwind.config.js"><img src="https://img.shields.io/badge/Tailwind%20CSS-styles-DDD7F4?style=flat-square&labelColor=211B42&logo=tailwindcss&logoColor=DDD7F4" alt="Styled with Tailwind CSS"></a>
-  <a href="lib/supabase"><img src="https://img.shields.io/badge/Supabase-accounts-DDD7F4?style=flat-square&labelColor=211B42&logo=supabase&logoColor=DDD7F4" alt="Accounts in Supabase"></a>
-  <a href="Dockerfile"><img src="https://img.shields.io/badge/Docker-run-DDD7F4?style=flat-square&labelColor=211B42&logo=docker&logoColor=DDD7F4" alt="Runs in Docker"></a>
-  <a href=".flox/env/manifest.toml"><img src="https://img.shields.io/badge/Flox-dev%20env-DDD7F4?style=flat-square&labelColor=211B42" alt="Developed and checked with Flox"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/PolyForm%20Shield%201.0.0-license-DDD7F4?style=flat-square&labelColor=211B42" alt="PolyForm Shield 1.0.0 license"></a>
+  <a href="pages"><img src="https://img.shields.io/badge/Next.js%2015-pages-FFCDB8?style=flat-square&labelColor=17121F&logo=nextdotjs&logoColor=FFCDB8" alt="Built with Next.js"></a>
+  <a href="components"><img src="https://img.shields.io/badge/React-components-FFCDB8?style=flat-square&labelColor=17121F&logo=react&logoColor=FFCDB8" alt="React components"></a>
+  <a href="tsconfig.json"><img src="https://img.shields.io/badge/TypeScript-code-FFCDB8?style=flat-square&labelColor=17121F&logo=typescript&logoColor=FFCDB8" alt="Written in TypeScript"></a>
+  <a href="tailwind.config.js"><img src="https://img.shields.io/badge/Tailwind%20CSS-styles-FFCDB8?style=flat-square&labelColor=17121F&logo=tailwindcss&logoColor=FFCDB8" alt="Styled with Tailwind CSS"></a>
+  <a href="lib/supabase"><img src="https://img.shields.io/badge/Supabase-accounts-FFCDB8?style=flat-square&labelColor=17121F&logo=supabase&logoColor=FFCDB8" alt="Accounts in Supabase"></a>
+  <a href="Dockerfile"><img src="https://img.shields.io/badge/Docker-run-FFCDB8?style=flat-square&labelColor=17121F&logo=docker&logoColor=FFCDB8" alt="Runs in Docker"></a>
+  <a href=".flox/env/manifest.toml"><img src="https://img.shields.io/badge/Flox-dev%20env-FFCDB8?style=flat-square&labelColor=17121F" alt="Developed and checked with Flox"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/PolyForm%20Shield%201.0.0-license-FFCDB8?style=flat-square&labelColor=17121F" alt="PolyForm Shield 1.0.0 license"></a>
 </p>
 
 The Daily Coding Problem website: a twelve-week curriculum, a sample problem, answers to common questions and a sign-up form for the daily problem emails.

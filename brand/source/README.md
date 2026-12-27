@@ -28,8 +28,9 @@ The company logos are kept out of the pictures. The build stops if one, a price 
 written on the page would be photographed, or if the home page's sample frame does not show the
 problem in `sample-problem.sql`.
 
-Banner: 1600 x 800, shown 800 wide. Colors: paper F7F5FF, ink 211B42, muted 615A7E, rule DDD7F4,
-violet 5145DD. Badges in the README: flat-square, label 211B42, value and logo DDD7F4.
+Banner: 1600 x 800, shown 800 wide. Colors: paper FFCDB8, ink 17121F,
+violet 5145DD. Badges in the README: flat-square, label 17121F, value and logo FFCDB8.
 
-`assets/avatar.png` is the Daily Coding Problem organisation's unchanged avatar. The Geist and
-Geist Mono fonts are under the SIL Open Font License, in `assets/OFL.txt`.
+`assets/avatar.png` is the Daily Coding Problem organisation's avatar. The Geist Mono and Libre
+Franklin fonts are under the SIL Open Font License, in `assets/OFL.txt` and
+`assets/LibreFranklin-OFL.txt`.
