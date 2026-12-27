@@ -51,7 +51,7 @@ test('a visitor gets the problem the mail service rendered, as a page', async ()
 	assert.deepEqual(asked, ['GET /api/v1/mail/problem/random']);
 	assert.equal(result.status, 200);
 	assert.equal(result.headers['Content-Type'], 'text/html; charset=utf-8');
-	assert.match(result.body, /<h3[^>]*>Two Sum<\/h3>/);
+	assert.match(result.body, /<h1[^>]*>Two Sum<\/h1>/);
 });
 
 test('the link to LeetCode, which refuses to be framed, opens outside the frame', async () => {

@@ -171,7 +171,13 @@ async function photograph(browser, site, subscribers) {
   const tab = await browser.newPage();
   await tab.setViewport({ width: PAGE.width, height: PAGE.height, deviceScaleFactor: PAGE.scale });
   await tab.setRequestInterception(true);
-  tab.on('request', (r) => (r.url().startsWith(`${site}/`) || r.url().startsWith('data:') ? r.continue() : r.abort()));
+  // The email in the sample's frame loads the organization's avatar from GitHub. This is the same picture.
+  const avatar = fs.readFileSync(path.join(__dirname, 'assets/avatar.png'));
+  tab.on('request', (r) => {
+    if (r.url().startsWith(`${site}/`) || r.url().startsWith('data:')) return r.continue();
+    if (r.url().endsWith('/assets/brand/avatar.png')) return r.respond({ contentType: 'image/png', body: avatar });
+    return r.abort();
+  });
   const open = async () => {
     await tab.goto(`${site}/`, { waitUntil: 'load' });
     // The header is made solid because the text scrolled under the see-through one smears into the picture.
